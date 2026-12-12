@@ -1,50 +1,164 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VeriViz</title>
+  <meta name="theme-color" content="#0b1020">
+  <title>VeriViz — Verilog Studio</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <strong class="brand">VeriViz</strong>
-    <span id="fileName" class="filename">untitled.v</span>
-    <div class="actions">
-      <button id="newBtn">New</button>
-      <button id="openBtn">Open .v</button>
-      <button id="sampleBtn">Load sample</button>
-      <button id="runBtn" class="primary">Run / Update</button>
-      <button id="saveBtn">Download .v</button>
+    <a class="brand" href="#" aria-label="VeriViz home">
+      <span class="brand-mark">V</span>
+      <span>VeriViz <small>VERILOG STUDIO</small></span>
+    </a>
+
+    <div class="file-meta">
+      <span class="live-dot"></span>
+      <span id="fileName">sample_design.v</span>
+      <span class="saved-state" id="editorStatus">Ready</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-button" id="newBtn" title="New file">New</button>
+      <button class="tool-button" id="openBtn" title="Open Verilog file">Open</button>
+      <button class="tool-button" id="sampleBtn">Examples</button>
+      <button class="tool-button" id="saveBtn">Export .v</button>
+      <button class="run-button" id="runBtn">
+        <span>▶</span> Run design <kbd>Ctrl ↵</kbd>
+      </button>
     </div>
   </header>
 
-  <main class="workspace">
-    <section class="pane editor-pane">
-      <div class="pane-title"><span>CODE EDITOR</span><span id="editorStatus">Ready</span></div>
-      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Verilog code editor" placeholder="Write Verilog here..."></textarea>
-    </section>
+  <main class="app-layout">
+    <section class="panel editor-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">01 / SOURCE</span>
+          <h1>Code editor</h1>
+        </div>
+        <span class="language-tag">VERILOG HDL</span>
+      </div>
 
-    <section class="pane visual-pane">
-      <div class="pane-title"><span>CIRCUIT / MODULE VIEW</span><span id="diagramStatus">No design loaded</span></div>
-      <div id="visualizer" class="visualizer">
-        <div class="empty">Load or write a Verilog module, then select <b>Run / Update</b>.</div>
+      <div class="editor-shell">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea
+          id="editor"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label="Verilog code editor"
+          wrap="off"
+        ></textarea>
+      </div>
+
+      <div class="editor-footer">
+        <span><i class="key-dot"></i> Local workspace</span>
+        <span id="cursorInfo">Ln 1, Col 1</span>
       </div>
     </section>
 
-    <section class="pane io-pane">
-      <div class="pane-title"><span>I/O</span><span id="selectedModule">No module selected</span></div>
-      <div id="ioPanel" class="io-content">Module inputs and outputs will appear here.</div>
+    <section class="panel circuit-panel">
+      <div class="panel-heading circuit-heading">
+        <div>
+          <span class="eyebrow">02 / HARDWARE</span>
+          <h1>Circuit canvas</h1>
+        </div>
+
+        <div class="canvas-actions">
+          <span class="status-pill" id="diagramStatus">Ready</span>
+          <button class="icon-button" id="fitBtn" title="Fit circuit">⌗</button>
+          <button class="icon-button" id="zoomOut" title="Zoom out">−</button>
+          <button class="icon-button" id="zoomIn" title="Zoom in">＋</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <div id="visualizer" class="visualizer">
+          <div class="empty-state">
+            <div class="empty-icon">⌁</div>
+            <strong>Your circuit appears here</strong>
+            <span>Write Verilog or load an example, then run the design.</span>
+          </div>
+        </div>
+
+        <div class="canvas-legend">
+          <span><i class="legend-input"></i> Input</span>
+          <span><i class="legend-gate"></i> Logic gate</span>
+          <span><i class="legend-output"></i> Output</span>
+        </div>
+      </div>
+
+      <div class="canvas-footer">
+        <span id="canvasSummary">Waiting for a design</span>
+        <span>Click a gate or signal to inspect it</span>
+      </div>
     </section>
 
-    <section class="pane console-pane">
-      <div class="pane-title"><span>CONSOLE</span><button id="clearConsoleBtn" class="plain-button">Clear</button></div>
-      <pre id="console" aria-live="polite">VeriViz ready.
-Write or open a .v file and click Run / Update.</pre>
+    <aside class="panel inspector-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">03 / INTERACT</span>
+          <h1>Live I/O</h1>
+        </div>
+        <span class="live-label"><i></i> LIVE</span>
+      </div>
+
+      <div class="module-select-wrap">
+        <label for="moduleSelect">ACTIVE MODULE</label>
+        <select id="moduleSelect">
+          <option value="">No module</option>
+        </select>
+        <div id="selectedModule" class="selected-module">
+          No module selected
+        </div>
+      </div>
+
+      <div class="io-section">
+        <div class="section-label">
+          INPUT SIGNALS <span id="inputCount">0</span>
+        </div>
+        <div id="inputControls" class="signal-list">
+          <div class="muted-empty">Input switches appear here.</div>
+        </div>
+      </div>
+
+      <div class="io-section output-section">
+        <div class="section-label">
+          OUTPUT SIGNALS <span id="outputCount">0</span>
+        </div>
+        <div id="outputValues" class="signal-list">
+          <div class="muted-empty">Calculated outputs appear here.</div>
+        </div>
+      </div>
+
+      <div class="inspector-note">
+        <span>✦</span>
+        <p>Toggle an input to see the circuit respond. Combinational logic updates instantly.</p>
+      </div>
+    </aside>
+
+    <section class="panel console-panel">
+      <div class="console-heading">
+        <div class="console-tabs">
+          <span class="console-tab active">TERMINAL</span>
+          <span class="console-subtitle">Simulation output & diagnostics</span>
+        </div>
+        <button id="clearConsoleBtn" class="clear-button">Clear output</button>
+      </div>
+
+      <div id="console" class="console-output" aria-live="polite">
+        <div class="console-line system-line">
+          <span>●</span> VeriViz engine initialized. Load a design to begin.
+        </div>
+      </div>
     </section>
   </main>
 
   <input id="fileInput" type="file" accept=".v,.sv,text/plain" hidden>
+
   <script src="app.js"></script>
 </body>
 </html>
