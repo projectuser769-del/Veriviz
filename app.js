@@ -1,6 +1,8 @@
 
 const $ = id => document.getElementById(id);
+
 const editor = $('editor');
+
 const state = {
   file: 'sample_design.v',
   modules: [],
@@ -137,6 +139,7 @@ function parseModules(source) {
     }
 
     const gates = [];
+
     const gateRe = /\b(and|or|not|nand|nor|xor|xnor|buf)\s*(?:#\s*\([^)]*\)\s*)?([A-Za-z_$][\w$]*)?\s*\(([^;]+)\);/g;
 
     let g;
@@ -265,7 +268,7 @@ function parseExpression(expression) {
 }
 
 function literalValue(token) {
-  if (/^\d+'[bB]/.test(token)) {
+  if (/^\\d+'[bB]/.test(token)) {
     return parseInt(
       token.split(/[bB]/)[1]
         .replace(/_/g, '')
@@ -274,7 +277,7 @@ function literalValue(token) {
     ) & 1;
   }
 
-  if (/^\d+'[hH]/.test(token)) {
+  if (/^\\d+'[hH]/.test(token)) {
     return parseInt(
       token.split(/[hH]/)[1]
         .replace(/_/g, '')
@@ -283,7 +286,7 @@ function literalValue(token) {
     ) & 1;
   }
 
-  if (/^\d+'[dD]/.test(token)) {
+  if (/^\\d+'[dD]/.test(token)) {
     return parseInt(token.split(/[dD]/)[1], 10) & 1;
   }
 
@@ -324,7 +327,7 @@ function evalAst(node, values) {
 }
 
 function gateLabel(op) {
-  return {
+  return ({
     '&': 'AND',
     '&&': 'AND',
     '|': 'OR',
@@ -332,7 +335,7 @@ function gateLabel(op) {
     '^': 'XOR',
     '+': 'ADD',
     '*': 'AND'
-  }[op] || op.toUpperCase();
+  })[op] || op.toUpperCase();
 }
 
 function buildModel(module) {
@@ -367,7 +370,7 @@ function calculate(model) {
   const values = { ...state.values };
 
   model.inputs.forEach(p => {
-    values[p.name] = Number(values[p.name] ?? 0) & 1;
+    values[p.name] = Number(values[p.name] || 0) & 1;
   });
 
   for (let pass = 0; pass < Math.max(2, model.asts.length + 1); pass++) {
@@ -504,7 +507,6 @@ function renderCircuit(model) {
   });
 
   const uniqueItems = graphItems.slice(0, 12);
-  const gateY = {};
 
   uniqueItems.forEach((item, i) => {
     const y = 65 + i * 68;
@@ -512,11 +514,9 @@ function renderCircuit(model) {
 
     const key = item.target || item.gate.target;
 
-    gateY[key] = { x, y };
-
     const gateType = item.type === 'primitive'
       ? item.gate.label
-      : item.label;
+      : item.type;
 
     const paths = {
       AND: `M ${x+4} ${y-20} H ${x+31} C ${x+58} ${y-20} ${x+69} ${y-9} ${x+69} ${y} C ${x+69} ${y+9} ${x+58} ${y+20} ${x+31} ${y+20} H ${x+4} Z`,
@@ -655,6 +655,7 @@ function renderCircuit(model) {
   }
 
   host.appendChild(svg);
+
   host.style.width = `${width}px`;
   host.style.height = `${height}px`;
 
@@ -674,6 +675,7 @@ function collectAstGates(ast, target, list) {
       target,
       ast
     });
+
   } else if (ast.type === 'not') {
     collectAstGates(ast.child, '', list);
 
@@ -682,6 +684,7 @@ function collectAstGates(ast, target, list) {
       target,
       ast
     });
+
   } else if (ast.type === 'mux') {
     collectAstGates(ast.select, '', list);
     collectAstGates(ast.yes, '', list);
@@ -725,8 +728,12 @@ function renderIO(model) {
     bit.textContent = state.values[port.name];
 
     const toggle = document.createElement('button');
-    toggle.className = `toggle ${state.values[port.name] ? 'on' : ''}`;
+
+    toggle.className =
+      `toggle ${state.values[port.name] ? 'on' : ''}`;
+
     toggle.setAttribute('aria-label', `Toggle ${port.name}`);
+
     toggle.setAttribute(
       'aria-pressed',
       String(Boolean(state.values[port.name]))
@@ -791,11 +798,15 @@ function updateSimulation() {
 
     if (!row) return;
 
-    row.querySelector('.bit-value').textContent = state.values[p.name];
+    row.querySelector('.bit-value').textContent =
+      state.values[p.name];
 
     const toggle = row.querySelector('.toggle');
 
-    toggle.classList.toggle('on', Boolean(state.values[p.name]));
+    toggle.classList.toggle(
+      'on',
+      Boolean(state.values[p.name])
+    );
 
     toggle.setAttribute(
       'aria-pressed',
@@ -854,14 +865,23 @@ function runDesign() {
   });
 
   if (!parsed.length) {
-    $('visualizer').innerHTML =
-      '<div class="empty-state"><div class="empty-icon">!</div><strong>No module found</strong><span>Check module declarations and endmodule keywords.</span></div>';
+    state.model = null;
+
+    $('visualizer').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">!</div>
+        <strong>No module found</strong>
+        <span>Check module declarations and endmodule keywords.</span>
+      </div>
+    `;
 
     $('inputControls').innerHTML =
       '<div class="muted-empty">No inputs available.</div>';
 
     $('outputValues').innerHTML =
       '<div class="muted-empty">No outputs available.</div>';
+
+    $('selectedModule').textContent = 'No module selected';
 
     $('canvasSummary').textContent = 'No design parsed';
 
@@ -884,9 +904,7 @@ function runDesign() {
 
   selectModule(preferred);
 
-  log(
-    'Combinational simulation ready. Toggle inputs to evaluate outputs.'
-  );
+  log('Combinational simulation ready. Toggle inputs to evaluate outputs.');
 
   const unsupported =
     /\balways(_comb|_ @\s*\*)?|\bposedge\b|\bnegedge\b|\bcase\b|\bfunction\b/.test(
@@ -918,6 +936,7 @@ function openFile(file) {
 
   reader.onload = () => {
     editor.value = String(reader.result);
+
     setFileName(file.name);
     syncEditor();
 
@@ -989,19 +1008,15 @@ $('sampleBtn').addEventListener('click', () => {
 
   $('sampleBtn').appendChild(menu);
 
-  document.addEventListener(
-    'click',
-    function closeMenu(event) {
-      if (
-        !menu.contains(event.target) &&
-        event.target !== $('sampleBtn')
-      ) {
-        menu.remove();
-        document.removeEventListener('click', closeMenu);
-      }
-    },
-    { once: true }
-  );
+  document.addEventListener('click', function closeMenu(event) {
+    if (
+      !menu.contains(event.target) &&
+      event.target !== $('sampleBtn')
+    ) {
+      menu.remove();
+      document.removeEventListener('click', closeMenu);
+    }
+  }, { once: true });
 });
 
 $('runBtn').addEventListener('click', runDesign);
@@ -1018,11 +1033,18 @@ $('newBtn').addEventListener('click', () => {
 
   syncEditor();
 
-  $('visualizer').innerHTML =
-    '<div class="empty-state"><div class="empty-icon">⌁</div><strong>Start with a blank design</strong><span>Write a module, then run the design.</span></div>';
+  $('visualizer').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">⌁</div>
+      <strong>Start with a blank design</strong>
+      <span>Write a module, then run the design.</span>
+    </div>
+  `;
 
   $('moduleSelect').innerHTML =
     '<option value="">No module</option>';
+
+  $('selectedModule').textContent = 'No module selected';
 
   $('inputControls').innerHTML =
     '<div class="muted-empty">Input switches appear here.</div>';
@@ -1032,6 +1054,7 @@ $('newBtn').addEventListener('click', () => {
 
   $('canvasSummary').textContent = 'Waiting for a design';
   $('diagramStatus').textContent = 'Ready';
+  $('editorStatus').textContent = 'New file';
 
   log('Created a new file.');
 });
@@ -1129,7 +1152,6 @@ $('fitBtn').addEventListener('click', () => {
 editor.value = examples['Full adder'];
 
 setFileName('full_adder.v');
-
 syncEditor();
 runDesign();
 
