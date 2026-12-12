@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  --bg: #101010;
+  --panel: #171717;
+  --panel-alt: #1d1d1d;
+  --border: #343434;
+  --text: #e8e8e8;
+  --muted: #999;
+  --accent: #8fc7d8;
+  --input: #233a42;
+  --output: #39314c;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 13px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; }
+body { height: 100vh; overflow: hidden; }
+button { color: var(--text); background: #252525; border: 1px solid #454545; border-radius: 3px; padding: 6px 10px; font: inherit; cursor: pointer; }
+button:hover { background: #303030; }
+button.primary { background: #24404a; border-color: #527986; color: #eafaff; }
+.topbar { height: 48px; display: flex; align-items: center; gap: 18px; padding: 0 12px; border-bottom: 1px solid var(--border); background: #151515; }
+.brand { font-size: 14px; letter-spacing: .3px; }
+.filename { color: var(--muted); border-left: 1px solid var(--border); padding-left: 16px; }
+.actions { margin-left: auto; display: flex; gap: 6px; }
+.workspace { height: calc(100vh - 48px); padding: 8px; display: grid; grid-template-columns: minmax(320px, 42%) minmax(400px, 58%); grid-template-rows: minmax(240px, 1fr) minmax(145px, 31%); gap: 8px; }
+.pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); }
+.pane-title { height: 32px; flex: 0 0 32px; padding: 0 9px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); color: #bbb; font-size: 11px; }
+.pane-title button { padding: 2px 7px; font-size: 10px; }
+#editor { flex: 1; width: 100%; min-height: 0; resize: none; border: 0; outline: 0; padding: 12px; background: #111; color: #d7e5e8; font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; white-space: pre; overflow: auto; }
+.visualizer { flex: 1; min-height: 0; overflow: auto; position: relative; background-color: #121212; background-image: radial-gradient(#303030 .7px, transparent .7px); background-size: 16px 16px; }
+.empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--muted); padding: 20px; }
+.module-list { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 18px; padding: 22px; }
+.module-card { min-width: 180px; max-width: 260px; border: 1px solid #6b8790; background: #1a292d; cursor: pointer; }
+.module-card.selected { outline: 2px solid var(--accent); }
+.module-name { padding: 8px 10px; border-bottom: 1px solid #52646a; color: #e8f7fa; }
+.module-ports { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px; font-size: 11px; }
+.port { display: block; margin: 3px 0; padding: 3px 5px; background: var(--input); overflow-wrap: anywhere; }
+.port.output { background: var(--output); }
+.io-pane { grid-column: 1; }
+.console-pane { grid-column: 2; }
+.io-content { overflow: auto; padding: 10px; display: flex; flex-wrap: wrap; gap: 18px; align-content: flex-start; }
+.io-group { min-width: 130px; }
+.io-group h3 { margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: normal; }
+.io-item { display: flex; gap: 8px; align-items: center; margin: 5px 0; }
+.io-item label { color: var(--text); }
+.io-item input { width: 15px; height: 15px; accent-color: var(--accent); }
+.io-empty { color: var(--muted); }
+#console { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 9px 11px; color: #c4c4c4; background: #101010; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.log-error { color: #ff9999; }
+.log-success { color: #a8dcb7; }
+@media (max-width: 850px) {
+  body { height: auto; min-height: 100vh; overflow: auto; }
+  .topbar { height: auto; min-height: 48px; flex-wrap: wrap; padding: 8px; }
+  .actions { width: 100%; margin: 0; flex-wrap: wrap; }
+  .workspace { height: auto; min-height: calc(100vh - 80px); grid-template-columns: 1fr; grid-template-rows: 390px 360px 180px 200px; }
+  .io-pane, .console-pane { grid-column: 1; }
+}

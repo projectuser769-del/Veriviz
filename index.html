@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VeriViz</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong class="brand">VeriViz</strong>
+    <span id="fileName" class="filename">untitled.v</span>
+    <div class="actions">
+      <button id="newBtn">New</button>
+      <button id="openBtn">Open .v</button>
+      <button id="sampleBtn">Load sample</button>
+      <button id="runBtn" class="primary">Run / Update</button>
+      <button id="saveBtn">Download .v</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="pane editor-pane">
+      <div class="pane-title"><span>CODE EDITOR</span><span id="editorStatus">Ready</span></div>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Verilog code editor" placeholder="Write Verilog here..."></textarea>
+    </section>
+
+    <section class="pane visual-pane">
+      <div class="pane-title"><span>CIRCUIT / MODULE VIEW</span><span id="diagramStatus">No design loaded</span></div>
+      <div id="visualizer" class="visualizer">
+        <div class="empty">Load or write a Verilog module, then select <b>Run / Update</b>.</div>
+      </div>
+    </section>
+
+    <section class="pane io-pane">
+      <div class="pane-title"><span>I/O</span><span id="selectedModule">No module selected</span></div>
+      <div id="ioPanel" class="io-content">Module inputs and outputs will appear here.</div>
+    </section>
+
+    <section class="pane console-pane">
+      <div class="pane-title"><span>CONSOLE</span><button id="clearConsoleBtn" class="plain-button">Clear</button></div>
+      <pre id="console" aria-live="polite">VeriViz ready.
+Write or open a .v file and click Run / Update.</pre>
+    </section>
+  </main>
+
+  <input id="fileInput" type="file" accept=".v,.sv,text/plain" hidden>
+  <script src="app.js"></script>
+</body>
+</html>
